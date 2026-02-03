@@ -40,7 +40,9 @@ import {
   SortableContext,
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
+  useSortable,
 } from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 import { useReducer } from 'react';
 
 // Task Type Definition
@@ -121,25 +123,38 @@ const DraggableTaskCard = ({
   onDelete: (id: string) => void;
   onToggle: (id: string) => void;
 }) => {
-  const [isDragging, setIsDragging] = React.useState(false);
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging: isSortableDragging,
+  } = useSortable({ id: task.id });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+  };
 
   return (
     <Card
-      onMouseEnter={() => setIsDragging(true)}
-      onMouseLeave={() => setIsDragging(false)}
+      ref={setNodeRef}
+      style={style}
+      {...attributes}
+      {...listeners}
       sx={{
         mb: 2,
         transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-        transform: isDragging ? 'translateY(-4px)' : 'translateY(0)',
-        boxShadow: isDragging
-          ? '0 12px 24px rgba(0, 0, 0, 0.15)'
+        transform: isSortableDragging ? 'scale(1.02)' : 'scale(1)',
+        boxShadow: isSortableDragging
+          ? '0 12px 24px rgba(0, 0, 0, 0.25)'
           : '0 2px 8px rgba(0, 0, 0, 0.08)',
         border: `1px solid ${task.completed ? '#e0e0e0' : '#f0f0f0'}`,
         backgroundColor: task.completed ? '#fafafa' : '#fff',
-        cursor: 'grab',
-        '&:active': {
-          cursor: 'grabbing',
-        },
+        cursor: isSortableDragging ? 'grabbing' : 'grab',
+        opacity: isSortableDragging ? 0.8 : 1,
+        touchAction: 'none',
       }}
     >
       <CardContent sx={{ pb: 1 }}>
@@ -229,7 +244,9 @@ export default function TaskManager() {
   const [formData, setFormData] = useState({ title: '', description: '' });
 
   const sensors = useSensors(
-    useSensor(PointerSensor, {}),
+    useSensor(PointerSensor, {
+      distance: 8,
+    }),
     useSensor(KeyboardSensor, {
       coordinateGetter: sortableKeyboardCoordinates,
     })
