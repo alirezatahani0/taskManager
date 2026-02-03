@@ -460,7 +460,7 @@ export default function TaskManager() {
           <ToggleButtonGroup
             value={filterStatus}
             exclusive
-            onChange={(e, newStatus) => {
+            onChange={(_e, newStatus) => {
               if (newStatus !== null) setFilterStatus(newStatus);
             }}
             sx={{
