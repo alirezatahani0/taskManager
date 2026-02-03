@@ -24,7 +24,7 @@ A production-grade task management application built with React, TypeScript, Red
 
 ## Tech Stack
 
-- **Frontend Framework**: React 18
+- **Frontend Framework**: React 19
 - **Language**: TypeScript 5
 - **State Management**: Redux Toolkit
 - **UI Components**: Material-UI v5
